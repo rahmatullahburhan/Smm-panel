@@ -1,0 +1,616 @@
+<!DOCTYPE html><html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pro SMM Panel</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚡</text></svg>">
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --brand: #07c6d1; /* light cyan (per your usual preference) */
+    }
+    .brand-gradient {
+      background: linear-gradient(135deg, var(--brand), #6be3ff);
+    }
+    .rounded-2xl { border-radius: 1rem; }
+    .card-soft { border: 1px solid rgba(0,0,0,.06); box-shadow: 0 6px 20px rgba(0,0,0,.06); }
+    .nav-pills .nav-link.active { background-color: var(--brand); }
+    .cursor-copy { cursor: copy; }
+    .bg-soft { background: rgba(7, 198, 209, .07); }
+    .required::after { content: " *"; color: #dc3545; }
+    .serv-badge { font-size: .75rem; }
+    .table thead th { white-space: nowrap; }
+  </style>
+</head>
+<body class="bg-light">
+  <!-- Topbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark brand-gradient">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#">Pro SMM Panel</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMain">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" href="#app">ড্যাশবোর্ড</a></li>
+          <li class="nav-item"><a class="nav-link" href="#services">সার্ভিস</a></li>
+          <li class="nav-item"><a class="nav-link" href="#orders">অর্ডার</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tickets">টিকেট</a></li>
+          <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+        </ul>
+        <div class="d-flex gap-2">
+          <button id="btnTheme" class="btn btn-light btn-sm" title="Light/Dark">🌓</button>
+          <div id="authArea">
+            <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#authModal">লগইন/রেজিস্টার</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>  <!-- Hero / Balance -->  <header class="py-5 bg-white border-bottom">
+    <div class="container">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-7">
+          <h1 class="display-6 fw-bold mb-2">স্মার্ট SMM প্যানেল</h1>
+          <p class="lead text-secondary">ফেসবুক, ইনস্টাগ্রাম, ইউটিউব সহ জনপ্রিয় প্ল্যাটফর্মের জন্য দ্রুত অর্ডার, রিয়েল-টাইম ক্যালকুলেশন, অর্ডার হিস্টোরি—সব একসাথে!</p>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#authModal">শুরু করুন</button>
+            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addFundsModal">ব্যালেন্স যোগ</button>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="card card-soft">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="text-secondary">বর্তমান ব্যালেন্স</span>
+                <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addFundsModal">Add Funds</button>
+              </div>
+              <h2 class="fw-bold" id="balanceText">৳0.00</h2>
+              <div class="small text-secondary">User: <span id="currentUserText">Guest</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>  <!-- App Body -->  <main class="py-4" id="app">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <!-- Order Form -->
+          <div class="card card-soft rounded-2xl" id="placeOrderCard">
+            <div class="card-body">
+              <h5 class="card-title mb-3">অর্ডার করুন</h5>
+              <div class="mb-3">
+                <label class="form-label required">ক্যাটাগরি</label>
+                <select id="category" class="form-select"></select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label required">সার্ভিস</label>
+                <select id="service" class="form-select"></select>
+                <div class="form-text" id="serviceDesc">সার্ভিস বর্ণনা এখানে দেখা যাবে।</div>
+              </div>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label required">লিংক (URL)</label>
+                  <input id="link" type="url" class="form-control" placeholder="https://..." />
+                </div>
+                <div class="col-6">
+                  <label class="form-label required">পরিমাণ</label>
+                  <input id="quantity" type="number" min="10" step="10" class="form-control" value="100" />
+                </div>
+                <div class="col-6">
+                  <label class="form-label">স্টার্ট টাইপ</label>
+                  <select id="startType" class="form-select">
+                    <option value="instant">ইনস্ট্যান্ট</option>
+                    <option value="drip">ড্রিপ</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mt-3 p-3 bg-soft rounded-3">
+                <div class="d-flex justify-content-between">
+                  <span>একক মূল্য (প্রতি 1000)</span>
+                  <strong id="unitPrice">৳0.00</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span>আনুমানিক খরচ</span>
+                  <strong id="estCost">৳0.00</strong>
+                </div>
+                <div class="small text-secondary" id="limitsText"></div>
+              </div>
+              <div class="d-grid mt-3">
+                <button id="btnPlaceOrder" class="btn btn-primary">অর্ডার প্লেস করুন</button>
+              </div>
+            </div>
+          </div>
+        </div><div class="col-lg-8">
+      <!-- Services & Orders Tabs -->
+      <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="pills-services-tab" data-bs-toggle="pill" data-bs-target="#pills-services" type="button" role="tab">সার্ভিস তালিকা</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="pills-orders-tab" data-bs-toggle="pill" data-bs-target="#pills-orders" type="button" role="tab">অর্ডার হিস্টোরি</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="pills-tickets-tab" data-bs-toggle="pill" data-bs-target="#pills-tickets" type="button" role="tab">সাপোর্ট টিকেট</button>
+        </li>
+      </ul>
+      <div class="tab-content" id="pills-tabContent">
+        <!-- Services -->
+        <div class="tab-pane fade show active" id="pills-services" role="tabpanel">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <input id="serviceSearch" class="form-control" placeholder="সার্ভিস সার্চ করুন..."/>
+            <select id="filterCategory" class="form-select" style="max-width:220px"></select>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="servicesTable">
+              <thead class="table-light">
+                <tr>
+                  <th>সার্ভিস</th>
+                  <th>ক্যাটাগরি</th>
+                  <th>রেট (প্রতি 1000)</th>
+                  <th>মিন</th>
+                  <th>ম্যাক্স</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Orders -->
+        <div class="tab-pane fade" id="pills-orders" role="tabpanel">
+          <div class="table-responsive">
+            <table class="table table-striped align-middle" id="ordersTable">
+              <thead class="table-light">
+                <tr>
+                  <th>#</th>
+                  <th>তারিখ</th>
+                  <th>সার্ভিস</th>
+                  <th>লিংক</th>
+                  <th>পরিমাণ</th>
+                  <th>খরচ</th>
+                  <th>স্ট্যাটাস</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tickets -->
+        <div class="tab-pane fade" id="pills-tickets" role="tabpanel">
+          <div class="row g-3">
+            <div class="col-md-5">
+              <div class="card card-soft">
+                <div class="card-body">
+                  <h6 class="mb-3">নতুন টিকেট</h6>
+                  <div class="mb-2">
+                    <label class="form-label required">বিষয়</label>
+                    <input id="ticketSubject" class="form-control"/>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label required">বিবরণ</label>
+                    <textarea id="ticketMessage" class="form-control" rows="5"></textarea>
+                  </div>
+                  <button id="btnCreateTicket" class="btn btn-primary w-100">টিকেট তৈরি করুন</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-7">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle" id="ticketsTable">
+                  <thead class="table-light">
+                    <tr>
+                      <th>#</th>
+                      <th>তারিখ</th>
+                      <th>বিষয়</th>
+                      <th>স্ট্যাটাস</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FAQ -->
+      <div class="mt-4" id="faq">
+        <div class="accordion" id="faqAcc">
+          <div class="accordion-item">
+            <h2 class="accordion-header"><button class="accordion-button" data-bs-toggle="collapse" data-bs-target="#f1">অর্ডার কিভাবে কাজ করে?</button></h2>
+            <div id="f1" class="accordion-collapse collapse show" data-bs-parent="#faqAcc">
+              <div class="accordion-body">সার্ভিস নির্বাচন করে পরিমাণ দিন, লিংক পেস্ট করুন, তারপর অর্ডার প্লেস করুন। খরচ আপনার ব্যালেন্স থেকে কেটে নেওয়া হবে।</div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#f2">রিফান্ড নীতিমালা</button></h2>
+            <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">অর্ডার শুরু না হলে স্বয়ংক্রিয়ভাবে ব্যালেন্সে রিফান্ড যোগ হবে। আংশিক সম্পন্ন হলে প্রো-রেটেড রিফান্ড প্রযোজ্য।</div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#f3">ডেলিভারি সময়</button></h2>
+            <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+              <div class="accordion-body">প্রতিটি সার্ভিসের বিবরণে আনুমানিক স্টার্ট টাইম উল্লেখ থাকে। ইনস্ট্যান্ট/ড্রিপ মোড ভেদে সময় আলাদা হতে পারে।</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin (demo) -->
+      <div class="mt-4 d-none" id="adminPanel">
+        <div class="card card-soft">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">⚙️ অ্যাডমিন প্যানেল</h5>
+              <div class="small text-secondary">ডেমো — লোকাল ডাটাতে কাজ করে</div>
+            </div>
+            <hr/>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <h6>সার্ভিস যুক্ত/আপডেট</h6>
+                <div class="mb-2"><input id="a_name" class="form-control" placeholder="সার্ভিস নাম"></div>
+                <div class="mb-2"><input id="a_cat" class="form-control" placeholder="ক্যাটাগরি"></div>
+                <div class="mb-2"><input id="a_rate" type="number" class="form-control" placeholder="রেট (per 1000)"></div>
+                <div class="mb-2"><input id="a_min" type="number" class="form-control" placeholder="মিন"></div>
+                <div class="mb-2"><input id="a_max" type="number" class="form-control" placeholder="ম্যাক্স"></div>
+                <div class="mb-2"><textarea id="a_desc" class="form-control" placeholder="বিবরণ"></textarea></div>
+                <button id="btnAddService" class="btn btn-outline-primary w-100">সার্ভিস সংরক্ষণ</button>
+              </div>
+              <div class="col-md-8">
+                <h6>সার্ভিস তালিকা</h6>
+                <div class="table-responsive" style="max-height: 260px; overflow:auto;">
+                  <table class="table table-sm table-striped" id="adminServicesTable">
+                    <thead><tr><th>#</th><th>সার্ভিস</th><th>ক্যাটাগরি</th><th>রেট</th><th>মিন</th><th>ম্যাক্স</th><th></th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+  </main>  <!-- Auth Modal -->  <div class="modal fade" id="authModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">লগইন / রেজিস্টার</h5>
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tLogin">লগইন</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tReg">রেজিস্টার</button></li>
+          </ul>
+          <div class="tab-content pt-3">
+            <div class="tab-pane fade show active" id="tLogin">
+              <div class="mb-2"><label class="form-label">ইমেইল</label><input id="loginEmail" type="email" class="form-control"></div>
+              <div class="mb-2"><label class="form-label">পাসওয়ার্ড</label><input id="loginPass" type="password" class="form-control"></div>
+              <button id="btnLogin" class="btn btn-primary w-100">লগইন</button>
+            </div>
+            <div class="tab-pane fade" id="tReg">
+              <div class="mb-2"><label class="form-label">নাম</label><input id="regName" class="form-control"></div>
+              <div class="mb-2"><label class="form-label">ইমেইল</label><input id="regEmail" type="email" class="form-control"></div>
+              <div class="mb-2"><label class="form-label">পাসওয়ার্ড</label><input id="regPass" type="password" class="form-control"></div>
+              <button id="btnRegister" class="btn btn-success w-100">অ্যাকাউন্ট তৈরি করুন</button>
+              <div class="form-text">ডেমো: admin@panel.com / 123456 লগইন করলে অ্যাডমিন প্যানেল দেখাবে।</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>  <!-- Add Funds Modal (Demo) -->  <div class="modal fade" id="addFundsModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">ব্যালেন্স যোগ (ডেমো)</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-2"><label class="form-label">টাকা (৳)</label><input id="fundAmount" type="number" class="form-control" value="500"></div>
+          <div class="mb-2"><label class="form-label">পেমেন্ট মেথড</label>
+            <select id="fundMethod" class="form-select">
+              <option value="bkash">bKash</option>
+              <option value="nagad">Nagad</option>
+              <option value="card">Card</option>
+            </select>
+          </div>
+          <p class="small text-secondary">ডেমো মোডে ফান্ড যোগ করলে সঙ্গে সঙ্গে ব্যালেন্স আপডেট হবে।</p>
+        </div>
+        <div class="modal-footer">
+          <button id="btnAddFunds" class="btn btn-primary">Add Funds</button>
+        </div>
+      </div>
+    </div>
+  </div>  <!-- Toast -->  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080">
+    <div id="liveToast" class="toast align-items-center" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toastMsg">Hello!</div>
+        <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>  <!-- Scripts -->  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>  <script>
+    // ---------- Utilities ----------
+    const $ = (q)=>document.querySelector(q);
+    const $$ = (q)=>document.querySelectorAll(q);
+    const toast = new bootstrap.Toast($('#liveToast'));
+    function say(msg){ $('#toastMsg').textContent = msg; toast.show(); }
+
+    function fmtMoney(n){ return '৳' + Number(n||0).toFixed(2); }
+    function uid(){ return Math.random().toString(36).slice(2,9); }
+
+    // ---------- Data (LocalStorage) ----------
+    const DB = {
+      users: JSON.parse(localStorage.getItem('smm_users')||'[]'),
+      current: JSON.parse(localStorage.getItem('smm_current')||'null'),
+      services: JSON.parse(localStorage.getItem('smm_services')||'null'),
+      orders: JSON.parse(localStorage.getItem('smm_orders')||'[]'),
+      tickets: JSON.parse(localStorage.getItem('smm_tickets')||'[]'),
+    };
+
+    // Seed demo data once
+    if(!DB.services){
+      DB.services = [
+        {id: uid(), name:'Facebook Post Likes [Fast]', cat:'Facebook', rate: 120, min:50, max:50000, desc:'দ্রুত ডেলিভারি, রিফিল ৩০ দিন।'},
+        {id: uid(), name:'Facebook Page Followers [Geo Mix]', cat:'Facebook', rate: 160, min:100, max:100000, desc:'ন্যূনতম ড্রপ, জিও মিক্স।'},
+        {id: uid(), name:'Instagram Followers [No Drop]', cat:'Instagram', rate: 220, min:50, max:50000, desc:'নো ড্রপ গ্যারান্টি ৩০ দিন।'},
+        {id: uid(), name:'Instagram Likes [Real]', cat:'Instagram', rate: 140, min:25, max:20000, desc:'রিয়েল-লাইক, মাঝারি স্পিড।'},
+        {id: uid(), name:'YouTube Views [HR]', cat:'YouTube', rate: 90, min:100, max:1000000, desc:'High Retention ভিউ, ধীর স্পিড।'},
+        {id: uid(), name:'YouTube Subscribers', cat:'YouTube', rate: 300, min:50, max:20000, desc:'স্থিতিশীল সাবস্ক্রাইবার।'},
+        {id: uid(), name:'TikTok Followers', cat:'TikTok', rate: 180, min:100, max:500000, desc:'ফাস্ট ডেলিভারি।'},
+      ];
+      localStorage.setItem('smm_services', JSON.stringify(DB.services));
+    }
+
+    // Seed admin
+    if(!DB.users.find(u=>u.email==='admin@panel.com')){
+      DB.users.push({id:uid(), name:'Admin', email:'admin@panel.com', pass:'123456', balance: 1000, role:'admin'});
+      localStorage.setItem('smm_users', JSON.stringify(DB.users));
+    }
+
+    // ---------- Auth ----------
+    function saveDB(){
+      localStorage.setItem('smm_users', JSON.stringify(DB.users));
+      localStorage.setItem('smm_current', JSON.stringify(DB.current));
+      localStorage.setItem('smm_services', JSON.stringify(DB.services));
+      localStorage.setItem('smm_orders', JSON.stringify(DB.orders));
+      localStorage.setItem('smm_tickets', JSON.stringify(DB.tickets));
+    }
+
+    function refreshUserUI(){
+      const name = DB.current?.name || 'Guest';
+      $('#currentUserText').textContent = name;
+      $('#balanceText').textContent = fmtMoney(DB.current?.balance || 0);
+
+      const authArea = $('#authArea');
+      if(DB.current){
+        authArea.innerHTML = `
+          <div class="dropdown">
+            <button class="btn btn-outline-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">${name}</button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><button class="dropdown-item" id="btnLogout">লগআউট</button></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#addFundsModal">Add Funds</a></li>
+            </ul>
+          </div>`;
+        $('#btnLogout').onclick = ()=>{ DB.current=null; saveDB(); refreshUserUI(); say('লগআউট সম্পন্ন'); }
+      } else {
+        authArea.innerHTML = `<button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#authModal">লগইন/রেজিস্টার</button>`;
+      }
+
+      // Admin panel toggle
+      $('#adminPanel').classList.toggle('d-none', DB.current?.role !== 'admin');
+    }
+
+    $('#btnLogin')?.addEventListener('click', ()=>{
+      const email = $('#loginEmail').value.trim();
+      const pass = $('#loginPass').value.trim();
+      const u = DB.users.find(x=>x.email===email && x.pass===pass);
+      if(u){ DB.current = {...u}; saveDB(); refreshUserUI(); say('স্বাগতম, '+u.name); bootstrap.Modal.getInstance($('#authModal')).hide(); }
+      else say('ইমেইল/পাসওয়ার্ড সঠিক নয়');
+    });
+
+    $('#btnRegister')?.addEventListener('click', ()=>{
+      const name=$('#regName').value.trim(), email=$('#regEmail').value.trim(), pass=$('#regPass').value.trim();
+      if(!name||!email||!pass) return say('সব ঘর পূরণ করুন');
+      if(DB.users.find(u=>u.email===email)) return say('এই ইমেইলটি ইতিমধ্যেই রেজিস্টার্ড');
+      const u = {id:uid(), name, email, pass, balance:0, role:'user'};
+      DB.users.push(u); DB.current={...u}; saveDB(); refreshUserUI(); say('অ্যাকাউন্ট তৈরি হয়েছে'); bootstrap.Modal.getInstance($('#authModal')).hide();
+    });
+
+    $('#btnAddFunds')?.addEventListener('click', ()=>{
+      const amt = Number($('#fundAmount').value||0);
+      if(!DB.current) return say('আগে লগইন করুন');
+      if(amt<=0) return say('সঠিক পরিমাণ দিন');
+      DB.current.balance = Number(DB.current.balance||0) + amt;
+      const idx = DB.users.findIndex(u=>u.id===DB.current.id);
+      if(idx>-1) DB.users[idx].balance = DB.current.balance;
+      saveDB(); refreshUserUI(); say('ব্যালেন্স যোগ হয়েছে'); bootstrap.Modal.getInstance($('#addFundsModal')).hide();
+    });
+
+    // ---------- Services UI ----------
+    function uniqueCats(){ return [...new Set(DB.services.map(s=>s.cat))]; }
+
+    function fillCategorySelects(){
+      const catSel = $('#category');
+      const filterSel = $('#filterCategory');
+      const cats = uniqueCats();
+      catSel.innerHTML = cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+      filterSel.innerHTML = `<option value="">সব ক্যাটাগরি</option>` + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+      loadServicesFor(catSel.value);
+    }
+
+    function loadServicesFor(cat){
+      const services = DB.services.filter(s=>s.cat===cat);
+      const sSel = $('#service');
+      sSel.innerHTML = services.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+      updateServiceMeta();
+    }
+
+    function updateServiceMeta(){
+      const id = $('#service').value; const s = DB.services.find(x=>x.id===id);
+      if(!s) return;
+      $('#unitPrice').textContent = fmtMoney(s.rate);
+      $('#serviceDesc').textContent = s.desc;
+      $('#limitsText').textContent = `মিন: ${s.min}, ম্যাক্স: ${s.max}`;
+      recalc();
+    }
+
+    function renderServicesTable(){
+      const q = $('#serviceSearch').value.trim().toLowerCase();
+      const fc = $('#filterCategory').value;
+      const body = $('#servicesTable tbody');
+      const data = DB.services.filter(s=>(
+        (!fc || s.cat===fc) && (s.name.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q))
+      ));
+      body.innerHTML = data.map(s=>`<tr>
+        <td class="fw-semibold">${s.name} <span class="badge text-bg-info serv-badge">${s.desc}</span></td>
+        <td>${s.cat}</td>
+        <td>${fmtMoney(s.rate)}</td>
+        <td>${s.min}</td>
+        <td>${s.max}</td>
+        <td><button class="btn btn-sm btn-outline-primary" data-id="${s.id}" onclick="quickSelectService('${s.id}')">সিলেক্ট</button></td>
+      </tr>`).join('');
+    }
+
+    window.quickSelectService = function(id){
+      const s = DB.services.find(x=>x.id===id); if(!s) return;
+      $('#category').value = s.cat; loadServicesFor(s.cat); $('#service').value = id; updateServiceMeta();
+      window.scrollTo({top: $('#placeOrderCard').getBoundingClientRect().top + window.scrollY - 80, behavior:'smooth'});
+    }
+
+    // ---------- Calculator & Order ----------
+    function recalc(){
+      const s = DB.services.find(x=>x.id === $('#service').value);
+      const qty = Number($('#quantity').value||0);
+      if(!s || !qty) { $('#estCost').textContent = fmtMoney(0); return; }
+      // price = rate per 1000 * qty/1000
+      const cost = (s.rate * qty) / 1000;
+      $('#estCost').textContent = fmtMoney(cost);
+    }
+
+    $('#category')?.addEventListener('change', e=> loadServicesFor(e.target.value));
+    $('#service')?.addEventListener('change', updateServiceMeta);
+    $('#quantity')?.addEventListener('input', recalc);
+
+    $('#btnPlaceOrder')?.addEventListener('click', ()=>{
+      if(!DB.current) return say('অর্ডার করতে লগইন করুন');
+      const s = DB.services.find(x=>x.id === $('#service').value);
+      const qty = Number($('#quantity').value||0);
+      const link = $('#link').value.trim();
+      if(!s) return say('সার্ভিস সিলেক্ট করুন');
+      if(!/^https?:\/\//i.test(link)) return say('সঠিক লিংক দিন (http/https)');
+      if(qty < s.min || qty > s.max) return say(`পরিমাণ ${s.min}-${s.max} এর মধ্যে দিন`);
+      const cost = (s.rate * qty)/1000;
+      if((DB.current.balance||0) < cost) return say('পর্যাপ্ত ব্যালেন্স নেই');
+      // Deduct & save order
+      DB.current.balance -= cost; const idx = DB.users.findIndex(u=>u.id===DB.current.id); if(idx>-1) DB.users[idx].balance = DB.current.balance;
+      DB.orders.unshift({ id: uid(), at: new Date().toISOString(), service: s.name, link, qty, cost, status:'Processing' });
+      saveDB(); refreshUserUI(); renderOrdersTable(); say('অর্ডার প্লেস হয়েছে');
+      // reset some fields (keep service)
+      $('#link').value='';
+    });
+
+    function renderOrdersTable(){
+      const body = $('#ordersTable tbody');
+      if(!DB.orders.length){ body.innerHTML = `<tr><td colspan="7" class="text-center text-secondary">কোন অর্ডার নেই</td></tr>`; return; }
+      body.innerHTML = DB.orders.map((o,i)=>`<tr>
+        <td>${DB.orders.length - i}</td>
+        <td>${new Date(o.at).toLocaleString()}</td>
+        <td>${o.service}</td>
+        <td><span class="text-truncate d-inline-block" style="max-width:220px" title="${o.link}">${o.link}</span></td>
+        <td>${o.qty}</td>
+        <td>${fmtMoney(o.cost)}</td>
+        <td><span class="badge text-bg-warning">${o.status}</span></td>
+      </tr>`).join('');
+    }
+
+    // ---------- Tickets ----------
+    $('#btnCreateTicket')?.addEventListener('click', ()=>{
+      if(!DB.current) return say('আগে লগইন করুন');
+      const subject = $('#ticketSubject').value.trim();
+      const msg = $('#ticketMessage').value.trim();
+      if(!subject||!msg) return say('বিষয় ও বিবরণ দিন');
+      DB.tickets.unshift({id:uid(), at:new Date().toISOString(), subject, status:'Open', userId: DB.current.id});
+      saveDB(); renderTicketsTable(); say('টিকেট তৈরি হয়েছে');
+      $('#ticketSubject').value=''; $('#ticketMessage').value='';
+    });
+
+    function renderTicketsTable(){
+      const body = $('#ticketsTable tbody');
+      if(!DB.tickets.length){ body.innerHTML = `<tr><td colspan="4" class="text-center text-secondary">কোন টিকেট নেই</td></tr>`; return; }
+      body.innerHTML = DB.tickets.map((t,i)=>`<tr>
+        <td>${DB.tickets.length - i}</td>
+        <td>${new Date(t.at).toLocaleString()}</td>
+        <td>${t.subject}</td>
+        <td><span class="badge text-bg-info">${t.status}</span></td>
+      </tr>`).join('');
+    }
+
+    // ---------- Admin ----------
+    $('#btnAddService')?.addEventListener('click', ()=>{
+      const name=$('#a_name').value.trim();
+      const cat=$('#a_cat').value.trim();
+      const rate=Number($('#a_rate').value||0);
+      const min=Number($('#a_min').value||0);
+      const max=Number($('#a_max').value||0);
+      const desc=$('#a_desc').value.trim();
+      if(!name||!cat||!rate||!min||!max) return say('সব ঘর পূরণ করুন');
+      DB.services.unshift({id:uid(), name, cat, rate, min, max, desc});
+      saveDB(); fillCategorySelects(); renderServicesTable(); renderAdminServices(); say('সার্ভিস সংরক্ষিত');
+      ['#a_name','#a_cat','#a_rate','#a_min','#a_max','#a_desc'].forEach(s=>$(s).value='');
+    });
+
+    function renderAdminServices(){
+      const body = $('#adminServicesTable tbody');
+      body.innerHTML = DB.services.map((s,i)=>`<tr>
+        <td>${i+1}</td>
+        <td>${s.name}</td>
+        <td>${s.cat}</td>
+        <td>${fmtMoney(s.rate)}</td>
+        <td>${s.min}</td>
+        <td>${s.max}</td>
+        <td><button class="btn btn-sm btn-outline-danger" onclick="delService('${s.id}')">ডিলিট</button></td>
+      </tr>`).join('');
+    }
+
+    window.delService = function(id){
+      DB.services = DB.services.filter(s=>s.id!==id); saveDB(); fillCategorySelects(); renderServicesTable(); renderAdminServices(); say('ডিলিট হয়েছে');
+    }
+
+    // ---------- Theme ----------
+    function loadTheme(){
+      const t = localStorage.getItem('theme')||'light';
+      document.documentElement.setAttribute('data-bs-theme', t);
+    }
+    $('#btnTheme')?.addEventListener('click', ()=>{
+      const curr = document.documentElement.getAttribute('data-bs-theme')==='dark'?'dark':'light';
+      const next = curr==='dark'?'light':'dark';
+      document.documentElement.setAttribute('data-bs-theme', next);
+      localStorage.setItem('theme', next);
+    });
+
+    // ---------- Init ----------
+    function init(){
+      loadTheme();
+      refreshUserUI();
+      fillCategorySelects();
+      renderServicesTable();
+      renderOrdersTable();
+      renderTicketsTable();
+      renderAdminServices();
+
+      $('#serviceSearch').addEventListener('input', renderServicesTable);
+      $('#filterCategory').addEventListener('change', renderServicesTable);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script></body>
+</html>
